@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 900" width="420" height="900" role="img" aria-label="Editorial studio model wearing Aura Burgundy Edit">
+  <defs>
+    <linearGradient id="skin3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F0D8C8"/>
+      <stop offset="100%" stop-color="#DFC0AC"/>
+    </linearGradient>
+    <linearGradient id="burgundy3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5E1D31"/>
+      <stop offset="100%" stop-color="#4A1626"/>
+    </linearGradient>
+  </defs>
+  <!-- Hair & Head -->
+  <path d="M178 78 C176 46, 244 46, 242 78 L246 135 L174 135 Z" fill="#3D2B24"/>
+  <ellipse cx="210" cy="88" rx="22" ry="27" fill="url(#skin3)"/>
+  <!-- Neck -->
+  <rect x="200" y="114" width="20" height="24" rx="8" fill="url(#skin3)"/>
+  <!-- Long-sleeve Cropped Studio Top -->
+  <path d="M146 154 C164 136, 192 134, 210 134 C228 134, 256 136, 274 154 L298 355 L280 358 L256 208 L252 252 L168 252 L164 208 L140 358 L122 355 Z" fill="url(#burgundy3)"/>
+  <!-- Hands -->
+  <path d="M123 356 L118 398 L132 400 L139 358 Z" fill="url(#skin3)"/>
+  <path d="M297 356 L302 398 L288 400 L281 358 Z" fill="url(#skin3)"/>
+  <!-- Midriff -->
+  <path d="M170 252 L250 252 L252 302 L168 302 Z" fill="url(#skin3)"/>
+  <!-- Flared Studio Pant -->
+  <path d="M168 302 L252 302 L264 410 L250 610 L262 830 L218 830 L210 515 L202 830 L158 830 L170 610 L156 410 Z" fill="url(#burgundy3)"/>
+  <!-- Studio Sneakers -->
+  <path d="M164 830 L200 830 L202 862 L158 862 Z" fill="#F0F0F0" stroke="#16140F" stroke-width="1.5"/>
+  <path d="M220 830 L256 830 L262 862 L218 862 Z" fill="#F0F0F0" stroke="#16140F" stroke-width="1.5"/>
+</svg>

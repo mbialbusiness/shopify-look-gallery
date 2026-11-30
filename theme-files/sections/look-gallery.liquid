@@ -1,0 +1,753 @@
+{% comment %}
+  Look Gallery Section
+  - View 1: "Try the Look" horizontal editorial strip with depth blur/scale
+  - View 2: "Gallery Opening" GSAP Flip focus view with "In this look" panel + multi-variant Add to Bag
+  - Bonus View: Sneaker Carousel mode
+  - Progressive enhancement: renders stacked looks + Add to Cart links without JS
+{% endcomment %}
+
+{{ 'look-gallery.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign section_mode = section.settings.mode | default: 'looks'
+  assign resolved_looks = section.settings.looks
+  if resolved_looks == blank and section.blocks.size == 0 and shop.metaobjects.look.values != blank
+    assign resolved_looks = shop.metaobjects.look.values
+  endif
+-%}
+
+{%- capture looks_json -%}
+{
+  "sectionId": {{ section.id | json }},
+  "mode": {{ section_mode | json }},
+  "currency": {{ cart.currency.iso_code | json }},
+  "moneyFormat": {{ shop.money_format | json }},
+  "labels": {
+    "inThisLook": {{ section.settings.panel_heading | default: 'In this look' | json }},
+    "completeTheLook": {{ section.settings.total_label | default: 'Complete the look' | json }},
+    "addToBag": {{ section.settings.add_to_bag_label | default: 'Add to bag' | json }},
+    "selectSize": {{ section.settings.select_size_label | default: 'Select a size' | json }},
+    "adding": "Adding...",
+    "added": "Added to bag",
+    "close": "Close focus view",
+    "previous": "Previous look",
+    "next": "Next look",
+    "soldOut": "Sold out"
+  },
+  "looks": [
+    {%- assign emitted_count = 0 -%}
+    {%- if resolved_looks != blank -%}
+      {%- for look_entry in resolved_looks -%}
+        {%- if emitted_count > 0 -%},{%- endif -%}
+        {%- assign emitted_count = emitted_count | plus: 1 -%}
+        {%- assign look_img = look_entry.model_image.value -%}
+        {
+          "id": {{ look_entry.system.id | default: forloop.index | json }},
+          "title": {{ look_entry.title.value | default: 'Editorial Look' | json }},
+          "isPlaceholder": false,
+          "modelImage": {
+            {%- if look_img != blank -%}
+              "src": {{ look_img | image_url: width: 900, format: 'webp' | json }},
+              "srcset": "{{ look_img | image_url: width: 450, format: 'webp' }} 450w, {{ look_img | image_url: width: 700, format: 'webp' }} 700w, {{ look_img | image_url: width: 900, format: 'webp' }} 900w, {{ look_img | image_url: width: 1200, format: 'webp' }} 1200w",
+              "sizes": "(max-width: 749px) 62vw, 340px",
+              "width": {{ look_img.width | default: 420 | json }},
+              "height": {{ look_img.height | default: 900 | json }},
+              "alt": {{ look_img.alt | default: look_entry.title.value | default: 'Editorial look model' | json }}
+            {%- else -%}
+              "src": {{ 'look-gallery-placeholder-1.svg' | asset_url | json }},
+              "srcset": "",
+              "sizes": "",
+              "width": 420,
+              "height": 900,
+              "alt": {{ look_entry.title.value | default: 'Editorial look model' | json }}
+            {%- endif -%}
+          },
+          "products": [
+            {%- if look_entry.products.value != blank -%}
+              {%- for prod in look_entry.products.value -%}
+                {%- unless forloop.first -%},{%- endunless -%}
+                {
+                  "id": {{ prod.id | json }},
+                  "title": {{ prod.title | json }},
+                  "url": {{ prod.url | json }},
+                  "price": {{ prod.price | json }},
+                  "formattedPrice": {{ prod.price | money | json }},
+                  "isPlaceholder": false,
+                  "image": {
+                    {%- if prod.featured_image != blank -%}
+                      "src": {{ prod.featured_image | image_url: width: 320, format: 'webp' | json }},
+                      "alt": {{ prod.featured_image.alt | default: prod.title | json }}
+                    {%- else -%}
+                      "src": "",
+                      "alt": {{ prod.title | json }}
+                    {%- endif -%}
+                  },
+                  "variants": [
+                    {%- for variant in prod.variants -%}
+                      {%- unless forloop.first -%},{%- endunless -%}
+                      {
+                        "id": {{ variant.id | json }},
+                        "title": {{ variant.title | json }},
+                        "available": {{ variant.available | json }},
+                        "price": {{ variant.price | json }},
+                        "formattedPrice": {{ variant.price | money | json }}
+                      }
+                    {%- endfor -%}
+                  ]
+                }
+              {%- endfor -%}
+            {%- endif -%}
+          ]
+        }
+      {%- endfor -%}
+    {%- endif -%}
+
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'look' -%}
+        {%- assign b_meta = block.settings.look -%}
+        {%- if b_meta != blank -%}
+          {%- if emitted_count > 0 -%},{%- endif -%}
+          {%- assign emitted_count = emitted_count | plus: 1 -%}
+          {%- assign look_img = b_meta.model_image.value -%}
+          {
+            "id": {{ b_meta.system.id | default: block.id | json }},
+            "title": {{ b_meta.title.value | default: block.settings.title | default: 'Editorial Look' | json }},
+            "isPlaceholder": false,
+            "modelImage": {
+              {%- if look_img != blank -%}
+                "src": {{ look_img | image_url: width: 900, format: 'webp' | json }},
+                "srcset": "{{ look_img | image_url: width: 450, format: 'webp' }} 450w, {{ look_img | image_url: width: 700, format: 'webp' }} 700w, {{ look_img | image_url: width: 900, format: 'webp' }} 900w, {{ look_img | image_url: width: 1200, format: 'webp' }} 1200w",
+                "sizes": "(max-width: 749px) 62vw, 340px",
+                "width": {{ look_img.width | default: 420 | json }},
+                "height": {{ look_img.height | default: 900 | json }},
+                "alt": {{ look_img.alt | default: b_meta.title.value | default: 'Editorial look model' | json }}
+              {%- else -%}
+                "src": {{ 'look-gallery-placeholder-1.svg' | asset_url | json }},
+                "srcset": "",
+                "sizes": "",
+                "width": 420,
+                "height": 900,
+                "alt": {{ b_meta.title.value | default: 'Editorial look model' | json }}
+              {%- endif -%}
+            },
+            "products": [
+              {%- if b_meta.products.value != blank -%}
+                {%- for prod in b_meta.products.value -%}
+                  {%- unless forloop.first -%},{%- endunless -%}
+                  {
+                    "id": {{ prod.id | json }},
+                    "title": {{ prod.title | json }},
+                    "url": {{ prod.url | json }},
+                    "price": {{ prod.price | json }},
+                    "formattedPrice": {{ prod.price | money | json }},
+                    "isPlaceholder": false,
+                    "image": {
+                      {%- if prod.featured_image != blank -%}
+                        "src": {{ prod.featured_image | image_url: width: 320, format: 'webp' | json }},
+                        "alt": {{ prod.featured_image.alt | default: prod.title | json }}
+                      {%- else -%}
+                        "src": "",
+                        "alt": {{ prod.title | json }}
+                      {%- endif -%}
+                    },
+                    "variants": [
+                      {%- for variant in prod.variants -%}
+                        {%- unless forloop.first -%},{%- endunless -%}
+                        {
+                          "id": {{ variant.id | json }},
+                          "title": {{ variant.title | json }},
+                          "available": {{ variant.available | json }},
+                          "price": {{ variant.price | json }},
+                          "formattedPrice": {{ variant.price | money | json }}
+                        }
+                      {%- endfor -%}
+                    ]
+                  }
+                {%- endfor -%}
+              {%- endif -%}
+            ]
+          }
+        {%- elsif block.settings.model_image != blank or block.settings.title != blank -%}
+          {%- if emitted_count > 0 -%},{%- endif -%}
+          {%- assign emitted_count = emitted_count | plus: 1 -%}
+          {%- assign look_img = block.settings.model_image -%}
+          {
+            "id": {{ block.id | json }},
+            "title": {{ block.settings.title | default: 'Editorial Look' | json }},
+            "isPlaceholder": false,
+            "modelImage": {
+              {%- if look_img != blank -%}
+                "src": {{ look_img | image_url: width: 900, format: 'webp' | json }},
+                "srcset": "{{ look_img | image_url: width: 450, format: 'webp' }} 450w, {{ look_img | image_url: width: 700, format: 'webp' }} 700w, {{ look_img | image_url: width: 900, format: 'webp' }} 900w, {{ look_img | image_url: width: 1200, format: 'webp' }} 1200w",
+                "sizes": "(max-width: 749px) 62vw, 340px",
+                "width": {{ look_img.width | default: 420 | json }},
+                "height": {{ look_img.height | default: 900 | json }},
+                "alt": {{ look_img.alt | default: block.settings.title | default: 'Editorial look model' | json }}
+              {%- else -%}
+                "src": {{ 'look-gallery-placeholder-1.svg' | asset_url | json }},
+                "srcset": "",
+                "sizes": "",
+                "width": 420,
+                "height": 900,
+                "alt": {{ block.settings.title | default: 'Editorial look model' | json }}
+              {%- endif -%}
+            },
+            "products": [
+              {%- if block.settings.products != blank -%}
+                {%- for prod in block.settings.products -%}
+                  {%- unless forloop.first -%},{%- endunless -%}
+                  {
+                    "id": {{ prod.id | json }},
+                    "title": {{ prod.title | json }},
+                    "url": {{ prod.url | json }},
+                    "price": {{ prod.price | json }},
+                    "formattedPrice": {{ prod.price | money | json }},
+                    "isPlaceholder": false,
+                    "image": {
+                      {%- if prod.featured_image != blank -%}
+                        "src": {{ prod.featured_image | image_url: width: 320, format: 'webp' | json }},
+                        "alt": {{ prod.featured_image.alt | default: prod.title | json }}
+                      {%- else -%}
+                        "src": "",
+                        "alt": {{ prod.title | json }}
+                      {%- endif -%}
+                    },
+                    "variants": [
+                      {%- for variant in prod.variants -%}
+                        {%- unless forloop.first -%},{%- endunless -%}
+                        {
+                          "id": {{ variant.id | json }},
+                          "title": {{ variant.title | json }},
+                          "available": {{ variant.available | json }},
+                          "price": {{ variant.price | json }},
+                          "formattedPrice": {{ variant.price | money | json }}
+                        }
+                      {%- endfor -%}
+                    ]
+                  }
+                {%- endfor -%}
+              {%- endif -%}
+            ]
+          }
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- if emitted_count == 0 -%}
+      {
+        "id": "placeholder-look-1",
+        "title": "Look 01 — Sculpt Studio Set",
+        "isPlaceholder": true,
+        "modelImage": {
+          "src": {{ 'look-gallery-placeholder-1.svg' | asset_url | json }},
+          "srcset": "",
+          "sizes": "",
+          "width": 420,
+          "height": 900,
+          "alt": "Editorial studio model wearing Sculpt Studio Set"
+        },
+        "products": [
+          {
+            "id": "demo-prod-1a",
+            "title": "Sculpt High-Neck Bra",
+            "url": "/collections/all",
+            "price": 6800,
+            "formattedPrice": "$68.00",
+            "isPlaceholder": true,
+            "image": { "src": {{ 'look-gallery-placeholder-1.svg' | asset_url | json }}, "alt": "Sculpt High-Neck Bra" },
+            "variants": [
+              { "id": "demo-1a-xs", "title": "XS", "available": true, "price": 6800, "formattedPrice": "$68.00" },
+              { "id": "demo-1a-s", "title": "S", "available": true, "price": 6800, "formattedPrice": "$68.00" },
+              { "id": "demo-1a-m", "title": "M", "available": true, "price": 6800, "formattedPrice": "$68.00" },
+              { "id": "demo-1a-l", "title": "L", "available": true, "price": 6800, "formattedPrice": "$68.00" }
+            ]
+          },
+          {
+            "id": "demo-prod-1b",
+            "title": "Sculpt High-Waist Legging",
+            "url": "/collections/all",
+            "price": 11800,
+            "formattedPrice": "$118.00",
+            "isPlaceholder": true,
+            "image": { "src": {{ 'look-gallery-placeholder-1.svg' | asset_url | json }}, "alt": "Sculpt High-Waist Legging" },
+            "variants": [
+              { "id": "demo-1b-xs", "title": "XS", "available": true, "price": 11800, "formattedPrice": "$118.00" },
+              { "id": "demo-1b-s", "title": "S", "available": true, "price": 11800, "formattedPrice": "$118.00" },
+              { "id": "demo-1b-m", "title": "M", "available": true, "price": 11800, "formattedPrice": "$118.00" },
+              { "id": "demo-1b-l", "title": "L", "available": false, "price": 11800, "formattedPrice": "$118.00" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "placeholder-look-2",
+        "title": "Look 02 — Cashmere Rib Lounge",
+        "isPlaceholder": true,
+        "modelImage": {
+          "src": {{ 'look-gallery-placeholder-2.svg' | asset_url | json }},
+          "srcset": "",
+          "sizes": "",
+          "width": 420,
+          "height": 900,
+          "alt": "Editorial studio model wearing Cashmere Rib Lounge"
+        },
+        "products": [
+          {
+            "id": "demo-prod-2a",
+            "title": "Cashmere Rib Cardigan",
+            "url": "/collections/all",
+            "price": 19500,
+            "formattedPrice": "$195.00",
+            "isPlaceholder": true,
+            "image": { "src": {{ 'look-gallery-placeholder-2.svg' | asset_url | json }}, "alt": "Cashmere Rib Cardigan" },
+            "variants": [
+              { "id": "demo-2a-xs", "title": "XS", "available": true, "price": 19500, "formattedPrice": "$195.00" },
+              { "id": "demo-2a-s", "title": "S", "available": true, "price": 19500, "formattedPrice": "$195.00" },
+              { "id": "demo-2a-m", "title": "M", "available": true, "price": 19500, "formattedPrice": "$195.00" }
+            ]
+          },
+          {
+            "id": "demo-prod-2b",
+            "title": "Cashmere Wide-Leg Trouser",
+            "url": "/collections/all",
+            "price": 16500,
+            "formattedPrice": "$165.00",
+            "isPlaceholder": true,
+            "image": { "src": {{ 'look-gallery-placeholder-2.svg' | asset_url | json }}, "alt": "Cashmere Wide-Leg Trouser" },
+            "variants": [
+              { "id": "demo-2b-xs", "title": "XS", "available": true, "price": 16500, "formattedPrice": "$165.00" },
+              { "id": "demo-2b-s", "title": "S", "available": true, "price": 16500, "formattedPrice": "$165.00" },
+              { "id": "demo-2b-m", "title": "M", "available": true, "price": 16500, "formattedPrice": "$165.00" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "placeholder-look-3",
+        "title": "Look 03 — Aura Burgundy Edit",
+        "isPlaceholder": true,
+        "modelImage": {
+          "src": {{ 'look-gallery-placeholder-3.svg' | asset_url | json }},
+          "srcset": "",
+          "sizes": "",
+          "width": 420,
+          "height": 900,
+          "alt": "Editorial studio model wearing Aura Burgundy Edit"
+        },
+        "products": [
+          {
+            "id": "demo-prod-3a",
+            "title": "Aura Cropped Long-Sleeve",
+            "url": "/collections/all",
+            "price": 8400,
+            "formattedPrice": "$84.00",
+            "isPlaceholder": true,
+            "image": { "src": {{ 'look-gallery-placeholder-3.svg' | asset_url | json }}, "alt": "Aura Cropped Long-Sleeve" },
+            "variants": [
+              { "id": "demo-3a-xs", "title": "XS", "available": true, "price": 8400, "formattedPrice": "$84.00" },
+              { "id": "demo-3a-s", "title": "S", "available": true, "price": 8400, "formattedPrice": "$84.00" },
+              { "id": "demo-3a-m", "title": "M", "available": true, "price": 8400, "formattedPrice": "$84.00" }
+            ]
+          },
+          {
+            "id": "demo-prod-3b",
+            "title": "Aura Flared Studio Pant",
+            "url": "/collections/all",
+            "price": 12800,
+            "formattedPrice": "$128.00",
+            "isPlaceholder": true,
+            "image": { "src": {{ 'look-gallery-placeholder-3.svg' | asset_url | json }}, "alt": "Aura Flared Studio Pant" },
+            "variants": [
+              { "id": "demo-3b-xs", "title": "XS", "available": true, "price": 12800, "formattedPrice": "$128.00" },
+              { "id": "demo-3b-s", "title": "S", "available": true, "price": 12800, "formattedPrice": "$128.00" },
+              { "id": "demo-3b-m", "title": "M", "available": true, "price": 12800, "formattedPrice": "$128.00" }
+            ]
+          }
+        ]
+      }
+    {%- endif -%}
+  ]
+}
+{%- endcapture -%}
+
+<section
+  id="LookGallery-{{ section.id }}"
+  class="look-gallery look-gallery--no-js"
+  data-look-gallery
+  data-section-id="{{ section.id }}"
+  data-mode="{{ section_mode | escape }}"
+  aria-label="{{ section.settings.heading | default: 'Try the Look' | escape }}"
+>
+  <div class="look-gallery__header">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="look-gallery__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    {%- endif -%}
+    {%- if section.settings.heading != blank -%}
+      <h2 class="look-gallery__title">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+    {%- if section.settings.subtitle != blank -%}
+      <p class="look-gallery__subtitle">{{ section.settings.subtitle | escape }}</p>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} Interactive stage (Server-rendered strip + JS enhanced) {%- endcomment -%}
+  <div class="look-gallery__stage" data-look-gallery-stage>
+    <div class="look-gallery__viewport" data-look-gallery-viewport>
+      <div class="look-gallery__track" data-look-gallery-track>
+        {%- assign strip_idx = 0 -%}
+        {%- if resolved_looks != blank -%}
+          {%- for look_entry in resolved_looks -%}
+            {%- assign look_img = look_entry.model_image.value -%}
+            {%- assign look_title = look_entry.title.value | default: 'Editorial Look' -%}
+            <button
+              type="button"
+              class="look-gallery__item{% if strip_idx == 0 %} is-active{% endif %}"
+              data-look-index="{{ strip_idx }}"
+              aria-label="{{ look_title | escape }}"
+            >
+              {%- if look_img != blank -%}
+                <img
+                  src="{{ look_img | image_url: width: 900, format: 'webp' }}"
+                  srcset="{{ look_img | image_url: width: 450, format: 'webp' }} 450w, {{ look_img | image_url: width: 700, format: 'webp' }} 700w, {{ look_img | image_url: width: 900, format: 'webp' }} 900w, {{ look_img | image_url: width: 1200, format: 'webp' }} 1200w"
+                  sizes="(max-width: 749px) 62vw, 340px"
+                  width="{{ look_img.width | default: 420 }}"
+                  height="{{ look_img.height | default: 900 }}"
+                  alt=""
+                  decoding="async"
+                  {% if strip_idx == 0 %}loading="eager"{% if section.index == 1 or request.page_type == 'page' %} fetchpriority="high"{% endif %}{% else %}loading="lazy"{% endif %}
+                  data-flip-id="look-model-{{ section.id }}-{{ strip_idx }}"
+                >
+              {%- else -%}
+                <img
+                  src="{{ 'look-gallery-placeholder-1.svg' | asset_url }}"
+                  width="420"
+                  height="900"
+                  alt=""
+                  decoding="async"
+                  {% if strip_idx == 0 %}loading="eager"{% if section.index == 1 or request.page_type == 'page' %} fetchpriority="high"{% endif %}{% else %}loading="lazy"{% endif %}
+                  data-flip-id="look-model-{{ section.id }}-{{ strip_idx }}"
+                >
+              {%- endif -%}
+              <span class="look-gallery__item-label" aria-hidden="true">{{ look_title | escape }}</span>
+            </button>
+            {%- assign strip_idx = strip_idx | plus: 1 -%}
+          {%- endfor -%}
+        {%- else -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'look' and block.settings.model_image != blank or block.settings.title != blank -%}
+              {%- assign look_img = block.settings.model_image -%}
+              {%- assign look_title = block.settings.title | default: 'Editorial Look' -%}
+              <button
+                type="button"
+                class="look-gallery__item{% if strip_idx == 0 %} is-active{% endif %}"
+                data-look-index="{{ strip_idx }}"
+                aria-label="{{ look_title | escape }}"
+              >
+                {%- if look_img != blank -%}
+                  <img
+                    src="{{ look_img | image_url: width: 900, format: 'webp' }}"
+                    srcset="{{ look_img | image_url: width: 450, format: 'webp' }} 450w, {{ look_img | image_url: width: 700, format: 'webp' }} 700w, {{ look_img | image_url: width: 900, format: 'webp' }} 900w, {{ look_img | image_url: width: 1200, format: 'webp' }} 1200w"
+                    sizes="(max-width: 749px) 62vw, 340px"
+                    width="{{ look_img.width | default: 420 }}"
+                    height="{{ look_img.height | default: 900 }}"
+                    alt=""
+                    decoding="async"
+                    {% if strip_idx == 0 %}loading="eager"{% else %}loading="lazy"{% endif %}
+                    data-flip-id="look-model-{{ section.id }}-{{ strip_idx }}"
+                  >
+                {%- else -%}
+                  <img
+                    src="{{ 'look-gallery-placeholder-1.svg' | asset_url }}"
+                    width="420"
+                    height="900"
+                    alt=""
+                    decoding="async"
+                    {% if strip_idx == 0 %}loading="eager"{% else %}loading="lazy"{% endif %}
+                    data-flip-id="look-model-{{ section.id }}-{{ strip_idx }}"
+                  >
+                {%- endif -%}
+                <span class="look-gallery__item-label" aria-hidden="true">{{ look_title | escape }}</span>
+              </button>
+              {%- assign strip_idx = strip_idx | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+        {%- if strip_idx == 0 -%}
+          {%- assign ph_titles = 'Look 01 — Sculpt Studio Set|Look 02 — Cashmere Rib Lounge|Look 03 — Aura Burgundy Edit' | split: '|' -%}
+          {%- for i in (1..3) -%}
+            {%- assign ph_idx = i | minus: 1 -%}
+            {%- assign ph_file = 'look-gallery-placeholder-' | append: i | append: '.svg' -%}
+            {%- assign ph_title = ph_titles[ph_idx] -%}
+            <button
+              type="button"
+              class="look-gallery__item{% if ph_idx == 0 %} is-active{% endif %}"
+              data-look-index="{{ ph_idx }}"
+              aria-label="{{ ph_title | escape }}"
+            >
+              <img
+                src="{{ ph_file | asset_url }}"
+                width="420"
+                height="900"
+                alt=""
+                decoding="async"
+                {% if ph_idx == 0 %}loading="eager"{% if section.index == 1 or request.page_type == 'page' %} fetchpriority="high"{% endif %}{% else %}loading="lazy"{% endif %}
+                data-flip-id="look-model-{{ section.id }}-{{ ph_idx }}"
+              >
+              <span class="look-gallery__item-label" aria-hidden="true">{{ ph_title | escape }}</span>
+            </button>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="look-gallery__controls" data-look-gallery-controls>
+      <button
+        type="button"
+        class="look-gallery__arrow look-gallery__arrow--prev"
+        data-look-prev
+        aria-label="Previous look"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+
+      <div class="look-gallery__progress" aria-hidden="true">
+        <span class="look-gallery__progress-bar" data-look-progress></span>
+      </div>
+
+      <button
+        type="button"
+        class="look-gallery__arrow look-gallery__arrow--next"
+        data-look-next
+        aria-label="Next look"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </button>
+    </div>
+
+    {%- comment -%} View 2: Focus View ("Gallery Opening") {%- endcomment -%}
+    <div
+      class="look-gallery__focus"
+      data-look-focus
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="LookGalleryFocusTitle-{{ section.id }}"
+      hidden
+    >
+      <span class="look-gallery__focus-backdrop" data-look-focus-close aria-hidden="true"></span>
+      <div class="look-gallery__focus-inner" data-look-focus-inner>
+        <button
+          type="button"
+          class="look-gallery__focus-close"
+          data-look-focus-close
+          aria-label="Close focus view"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="look-gallery__focus-media">
+          <img
+            src=""
+            alt=""
+            class="look-gallery__focus-img"
+            data-look-focus-img
+            data-flip-id="look-model-{{ section.id }}"
+          >
+        </div>
+
+        <aside class="look-gallery__focus-panel" data-look-focus-panel>
+          <div class="look-gallery__panel-header">
+            <p class="look-gallery__panel-eyebrow">{{ section.settings.panel_heading | default: 'In this look' | escape }}</p>
+            <h3 id="LookGalleryFocusTitle-{{ section.id }}" class="look-gallery__panel-title" data-look-focus-title></h3>
+          </div>
+
+          <ul class="look-gallery__panel-list" data-look-panel-list></ul>
+
+          <div class="look-gallery__panel-footer">
+            <div class="look-gallery__total-row">
+              <span class="look-gallery__total-label">{{ section.settings.total_label | default: 'Complete the look' | escape }}</span>
+              <span class="look-gallery__total-price" data-look-total-price></span>
+            </div>
+            <button type="button" class="look-gallery__atc-btn" data-look-atc>
+              {{ section.settings.add_to_bag_label | default: 'Add to bag' | escape }}
+            </button>
+            <p class="look-gallery__status" data-look-status role="status" aria-live="polite"></p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} Progressive enhancement: No-JS stacked looks with working Cart links {%- endcomment -%}
+  <div class="look-gallery__fallback" aria-label="Look list">
+    {%- if resolved_looks != blank -%}
+      {%- for look_entry in resolved_looks -%}
+        {%- assign look_img = look_entry.model_image.value -%}
+        <article class="look-gallery__fallback-card">
+          <div class="look-gallery__fallback-media">
+            {%- if look_img != blank -%}
+              {{ look_img | image_url: width: 600, format: 'webp' | image_tag: loading: 'lazy', alt: look_entry.title.value }}
+            {%- else -%}
+              <img src="{{ 'look-gallery-placeholder-1.svg' | asset_url }}" alt="{{ look_entry.title.value | escape }}" width="420" height="900" loading="lazy">
+            {%- endif -%}
+          </div>
+          <h3 class="look-gallery__fallback-title">{{ look_entry.title.value | escape }}</h3>
+          {%- if look_entry.products.value != blank -%}
+            <form action="/cart/add" method="post" class="look-gallery__fallback-form">
+              <ul class="look-gallery__fallback-products">
+                {%- assign available_in_look = 0 -%}
+                {%- for prod in look_entry.products.value -%}
+                  <li class="look-gallery__fallback-product">
+                    <a href="{{ prod.url }}">{{ prod.title | escape }} — {{ prod.price | money }}</a>
+                    {%- if prod.selected_or_first_available_variant.available -%}
+                      {%- assign available_in_look = available_in_look | plus: 1 -%}
+                      <input type="hidden" name="items[][id]" value="{{ prod.selected_or_first_available_variant.id }}">
+                      <input type="hidden" name="items[][quantity]" value="1">
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+              </ul>
+              {%- if available_in_look > 0 -%}
+                <button type="submit" class="look-gallery__fallback-atc">
+                  {{ section.settings.add_to_bag_label | default: 'Add to bag' | escape }}
+                </button>
+              {%- endif -%}
+            </form>
+          {%- endif -%}
+        </article>
+      {%- endfor -%}
+    {%- else -%}
+      {%- for i in (1..3) -%}
+        <article class="look-gallery__fallback-card">
+          <div class="look-gallery__fallback-media">
+            {%- assign ph_file = 'look-gallery-placeholder-' | append: i | append: '.svg' -%}
+            <img src="{{ ph_file | asset_url }}" alt="Editorial Look {{ i }}" width="420" height="900" loading="lazy">
+          </div>
+          <h3 class="look-gallery__fallback-title">Editorial Look 0{{ i }}</h3>
+          <p class="look-gallery__subtitle">Enable JavaScript or assign Look metaobjects to shop the interactive gallery.</p>
+        </article>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+
+  <script type="application/json" data-look-gallery-data>
+    {{ looks_json }}
+  </script>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Flip.min.js" defer></script>
+<script src="{{ 'look-gallery.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Look Gallery",
+  "tag": "section",
+  "class": "section-look-gallery",
+  "settings": [
+    {
+      "type": "select",
+      "id": "mode",
+      "label": "Gallery mode",
+      "default": "looks",
+      "options": [
+        { "value": "looks", "label": "Try the Look (Models)" },
+        { "value": "sneakers", "label": "Sneaker Carousel (Bonus)" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The Studio Edit"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Try the Look"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Select a silhouette to explore every piece and add the complete look to your bag."
+    },
+    {
+      "type": "metaobject_list",
+      "id": "looks",
+      "label": "Looks (Metaobjects)",
+      "metaobject_type": "look",
+      "info": "Select entries from your 'look' metaobject definition. Leave empty to preview with 3 built-in placeholder looks."
+    },
+    {
+      "type": "header",
+      "content": "Focus View Labels"
+    },
+    {
+      "type": "text",
+      "id": "panel_heading",
+      "label": "Panel heading",
+      "default": "In this look"
+    },
+    {
+      "type": "text",
+      "id": "total_label",
+      "label": "Total label",
+      "default": "Complete the look"
+    },
+    {
+      "type": "text",
+      "id": "add_to_bag_label",
+      "label": "Add to bag button",
+      "default": "Add to bag"
+    },
+    {
+      "type": "text",
+      "id": "select_size_label",
+      "label": "Select size prompt",
+      "default": "Select a size"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "look",
+      "name": "Look (Optional Override)",
+      "settings": [
+        {
+          "type": "metaobject",
+          "id": "look",
+          "label": "Look metaobject",
+          "metaobject_type": "look"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title (if not using metaobject)"
+        },
+        {
+          "type": "image_picker",
+          "id": "model_image",
+          "label": "Model cutout image (transparent PNG/WebP)"
+        },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "Products in this look",
+          "limit": 8
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Look Gallery"
+    }
+  ]
+}
+{% endschema %}

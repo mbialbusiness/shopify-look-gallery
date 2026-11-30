@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 900" width="420" height="900" role="img" aria-label="Editorial studio model wearing Cashmere Rib Lounge Set">
+  <defs>
+    <linearGradient id="skin2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C89B7B"/>
+      <stop offset="100%" stop-color="#B08161"/>
+    </linearGradient>
+    <linearGradient id="knit2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CFC2B3"/>
+      <stop offset="100%" stop-color="#B9A691"/>
+    </linearGradient>
+  </defs>
+  <!-- Hair & Head -->
+  <circle cx="210" cy="76" r="30" fill="#1D1815"/>
+  <ellipse cx="210" cy="88" rx="22" ry="27" fill="url(#skin2)"/>
+  <!-- Neck -->
+  <rect x="200" y="113" width="20" height="24" rx="8" fill="url(#skin2)"/>
+  <!-- Oversized Rib Cardigan / Tank -->
+  <path d="M142 154 C162 134, 190 132, 210 132 C230 132, 258 134, 278 154 L296 320 L274 324 L256 218 L254 345 L166 345 L164 218 L146 324 L124 320 Z" fill="url(#knit2)"/>
+  <!-- Hands -->
+  <path d="M126 320 L122 388 L136 390 L144 324 Z" fill="url(#skin2)"/>
+  <path d="M294 320 L298 388 L284 390 L276 324 Z" fill="url(#skin2)"/>
+  <!-- Wide-leg Ribbed Lounge Trousers -->
+  <path d="M166 338 L254 338 L266 540 L262 828 L220 828 L210 510 L200 828 L158 828 L154 540 Z" fill="#A99681"/>
+  <!-- Vertical Rib Lines -->
+  <line x1="184" y1="345" x2="178" y2="824" stroke="rgba(22,20,15,0.10)" stroke-width="1.5"/>
+  <line x1="236" y1="345" x2="242" y2="824" stroke="rgba(22,20,15,0.10)" stroke-width="1.5"/>
+  <!-- Shoes -->
+  <path d="M164 828 L198 828 L196 862 L160 862 Z" fill="#16140F"/>
+  <path d="M222 828 L256 828 L260 862 L224 862 Z" fill="#16140F"/>
+</svg>

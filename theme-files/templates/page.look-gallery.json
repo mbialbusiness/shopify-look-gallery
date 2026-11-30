@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "look-gallery": {
+      "type": "look-gallery",
+      "settings": {
+        "mode": "looks",
+        "eyebrow": "The Studio Edit",
+        "heading": "Try the Look",
+        "subtitle": "Select a silhouette to explore every piece and add the complete look to your bag."
+      }
+    }
+  },
+  "order": [
+    "look-gallery"
+  ]
+}
