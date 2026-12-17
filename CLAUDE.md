@@ -1,5 +1,5 @@
-# Instructions for AI coding agents (Claude Code, Antigravity, Codex, etc.)
+# Instructions for AI agents (Claude, Claude Code, Antigravity, Codex, etc.)
 
-This repo is a drop-in Shopify section. To install it into a user's exported theme, read and follow `SKILL.md` step by step.
+This repo is a drop-in Shopify section. To add it to someone's store, read and follow `SKILL.md`.
 
-Never push or publish to a live theme. Work on a local copy and preview on a development theme only.
+Never edit or publish a live theme. Work on an unpublished copy and let the store owner click Publish.

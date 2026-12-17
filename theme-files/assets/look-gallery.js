@@ -6,13 +6,16 @@
 (function () {
   'use strict';
 
+  // Every section on the page includes this file; only the first copy may run.
+  if (window.__mbialLookGalleryLoaded) return;
+  window.__mbialLookGalleryLoaded = true;
+
   const instances = new WeakMap();
 
   class LookGallery {
     constructor(root) {
       this.root = root;
       this.sectionId = root.dataset.sectionId || '';
-      this.mode = root.dataset.mode || 'looks';
       this.data = this.parseData();
       this.activeIndex = 0;
       this.isFocused = false;
@@ -96,20 +99,9 @@
     }
 
     renderStrip() {
+      // Always build from the JSON data: it is the one place that knows about
+      // every source of looks (setting, blocks, metaobjects, placeholders).
       const looks = this.data.looks;
-      const existing = Array.from(this.track.querySelectorAll('.look-gallery__item'));
-
-      if (existing.length === looks.length && existing.length > 0) {
-        this.items = existing;
-        this.items.forEach((item, idx) => {
-          this.on(item, 'click', () => {
-            if (this.dragMoved > 8) return;
-            this.openFocus(idx, item);
-          });
-        });
-        return;
-      }
-
       this.track.innerHTML = '';
       this.items = [];
 
@@ -584,12 +576,27 @@
     }
 
     formatMoney(cents) {
-      const amount = (Number(cents || 0) / 100).toFixed(2);
+      // [decimals, thousands separator, decimal separator], per Shopify's money format tokens
+      const styles = {
+        amount: [2, ',', '.'],
+        amount_no_decimals: [0, ',', '.'],
+        amount_with_comma_separator: [2, '.', ','],
+        amount_no_decimals_with_comma_separator: [0, '.', ','],
+        amount_with_apostrophe_separator: [2, "'", '.'],
+        amount_no_decimals_with_apostrophe_separator: [0, "'", '.'],
+        amount_with_space_separator: [2, ' ', ','],
+        amount_no_decimals_with_space_separator: [0, ' ', ','],
+        amount_with_period_and_space_separator: [2, ' ', '.'],
+        amount_no_decimals_with_period_and_space_separator: [0, ' ', '.']
+      };
+      const value = Number(cents || 0) / 100;
       const format = this.data.moneyFormat || '${{amount}}';
-      return format
-        .replace('{{amount}}', amount)
-        .replace('{{amount_no_decimals}}', Math.round(Number(cents || 0) / 100))
-        .replace('{{amount_with_comma_separator}}', amount.replace('.', ','));
+      return format.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, token) => {
+        const [decimals, thousands, point] = styles[token] || styles.amount;
+        const [whole, fraction] = value.toFixed(decimals).split('.');
+        const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, thousands);
+        return fraction ? grouped + point + fraction : grouped;
+      });
     }
 
     updateTotalAndButton(look) {

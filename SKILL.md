@@ -1,31 +1,68 @@
 ---
 name: install-look-gallery
-description: Adds the Mbial Look Gallery (draggable model strip with depth blur, click-to-focus view, multi-product Add to Bag) to a Shopify Online Store 2.0 theme the user has exported. Use when asked to add, install or restyle the Look Gallery in a Shopify theme.
+description: Adds the Mbial Look Gallery (draggable model strip with depth blur, click-to-focus view, multi-product Add to Bag) to a Shopify Online Store 2.0 store, on an unpublished copy of its theme. Use when asked to add, install or restyle the Look Gallery.
 ---
 
-# Install the Mbial Look Gallery into a Shopify theme
+# Add the Mbial Look Gallery to a Shopify store
 
-You are working on a theme folder the user exported from Shopify. Follow these steps in order. Do not skip the safety rules.
+The person has asked you to add this section to their store. They are probably not a developer. Do the work yourself, ask only for what you can't find, and talk to them in plain language.
 
-## Safety rules (always)
-1. Work only on the local copy of the theme. Never run `shopify theme push` or `shopify theme publish` against a live (published) theme. Previews go to a **development theme** only (`shopify theme dev`).
-2. Never touch theme files that are not listed below, except the one-line template edit in step 5.
-3. Do not copy anything from other websites. Use only the files in `theme-files/`.
-4. Keep an untouched copy of the original theme (zip or git commit) before changing anything.
+## Rules
+1. **Never edit or publish the live (published) theme.** All theme changes go into an unpublished copy. The person clicks Publish themselves.
+2. **Never ask for their password or an API key in chat.** If Shopify asks them to log in, let them do it.
+3. **Products, prices, orders and settings are read-only.** The only store data you may create is the `look` metaobject definition and its entries, and only after they approve (step 4). Metaobjects belong to the store, not to a theme copy, so tell them that when you ask.
+4. Add the files listed below and nothing else. Don't modify their existing theme files by hand; the section is placed with the theme editor.
+5. Don't place a test order. Don't say something works unless you saw it work.
 
-## Steps
-1. **Confirm it's a theme.** The folder must contain `sections/`, `layout/theme.liquid`, `config/settings_schema.json`. It must be an Online Store 2.0 theme (JSON templates in `templates/`). If templates are `.liquid` only, stop and tell the user it is a vintage theme; this needs a manual approach.
-2. **Copy files:** `node scripts/install.mjs "<theme folder>"` (or copy `theme-files/sections|assets|templates` by hand). Existing files are never overwritten; if one is skipped, tell the user.
-3. **Match the theme's design.** Open `assets/look-gallery.css`. At the top, the "theme bridge" block defines `--lg-*` variables that read the theme's own tokens with fallbacks. Find the theme's real colour, font and spacing variables (search `:root` in `assets/*.css` and `layout/theme.liquid`) and point each `--lg-*` at them.
-   - Watch for tokens stored as RGB triplets (e.g. Dawn's `--color-foreground: 18,18,18`). Use `rgb(var(--color-foreground))`, not `var(--color-foreground)`, or colours will break silently.
-   - Do not hard-code colours or fonts anywhere else in the CSS.
-4. **Look data.** The section reads a `look` metaobject (fields: `title`, `model_image`, `products`). Metaobjects do not travel with a theme export, so tell the user to create them following `docs/metaobject-setup.md`. Without entries the section shows 3 placeholder looks with fake products (preview only).
-5. **Add the section to a page.** Either (a) the user creates a page in Shopify admin using the `page.look-gallery` template, or (b) add a `"look_gallery": {"type": "look-gallery"}` entry to `templates/index.json` `sections` and `order`, after the hero. Valid JSON only; keep every other key untouched.
-6. **Validate.** Run `shopify theme check` and fix any offences in the files you added. Check that `index.json` (if edited) still parses. Schema setting labels must be 70 characters or fewer.
-7. **Preview.** `shopify theme dev --store <store>.myshopify.com`. Check at 1440px and 390px: strip centres the active look (sharp) with blurred smaller neighbours, drag and arrow buttons work, click opens the focus view, Esc closes it, Add to Bag adds every selected variant, no console errors.
-8. **Report** the files added, files changed, what was checked, and anything you could not verify. Do not claim a check passed without evidence.
+## Files to add
+Fetch each from `https://raw.githubusercontent.com/mbialbusiness/shopify-look-gallery/main/theme-files/` and keep the same path in the theme:
 
-## Notes
-- GSAP 3.12.5 and its Flip plugin load from jsDelivr, only on pages that use this section. To self-host, download both files into `assets/` and change the two `<script>` tags at the bottom of `sections/look-gallery.liquid`.
-- Look tuning (blur, scale falloff, snap) is in `assets/look-gallery.js` inside the strip update function; see `docs/tuning.md`.
-- Model images work best as full-body transparent PNG/WebP cutouts of the same size and framing (about 7:15 ratio, e.g. 1260x2700).
+- `assets/look-gallery.css`
+- `assets/look-gallery.js`
+- `assets/look-gallery-placeholder-1.svg`
+- `assets/look-gallery-placeholder-2.svg`
+- `assets/look-gallery-placeholder-3.svg`
+- `sections/look-gallery.liquid` (add last, after its assets exist)
+- `templates/page.look-gallery.json` (optional, for a dedicated page)
+
+If any of these paths already exists in their theme, stop and ask. It may be an earlier install.
+
+## Step 1: see how you can reach the store
+- **You can control a browser where they're logged in** (e.g. Claude in Chrome): use route A.
+- **You have a terminal and Shopify CLI:** use route B.
+- **Neither:** tell them in one or two sentences what to turn on (the Claude in Chrome extension is the easiest) and stop.
+
+## Step 2: install on a copy
+
+### Route A: browser
+1. Open `https://admin.shopify.com`, confirm with them that it's the right store.
+2. Online Store → Themes. On the live theme: `...` → **Duplicate**. Rename the copy to `<theme name> + Look Gallery`.
+3. Check the copy has JSON files in `templates/`. If not, it's a vintage theme: stop and explain.
+4. On the **copy**: `...` → **Edit code**. Before every save, check the theme name shown in the editor is the copy.
+5. For each file above, create it in the matching folder, set its full contents, and save. Code editors auto-close brackets and re-indent typed text, so set the contents in one operation (paste, or the editor model's set-value) and compare the saved file with the source, including its length, before moving on.
+6. **Customize** the copy → Add section → **Look Gallery** → place it where they want (default: home page, under the hero) → Save.
+
+### Route B: Shopify CLI
+1. `shopify theme list --store <store>` and note the live theme's ID.
+2. `shopify theme duplicate --theme <live id>` (or pull it and `shopify theme push --unpublished`). Note the **copy's** ID. Every later command must name that ID. Never use `--live` or `--allow-live`.
+3. Pull the copy into an empty folder, add the files (`node scripts/install.mjs <folder>` from a clone of this repo does it), run `shopify theme check` on the added files.
+4. `shopify theme push --theme <copy id>`, then add the section in the copy's theme editor, or add it to the copy's `templates/index.json`.
+
+## Step 3: match their design
+At the top of `assets/look-gallery.css` is a "theme bridge" block of `--lg-*` variables. Find the theme's real font, text colour, background and button colour and point those variables at them, in the copy. Some themes store colours as RGB triplets (Dawn: `--color-foreground: 18,18,18`); those need `rgb(var(--color-foreground))`.
+
+## Step 4: add their looks
+The gallery shows placeholders until there is data. Ask them for the model photos and which products each model wears. Offer to set it up, and say that this creates a `Look` content type and entries in their store. On a yes, follow `docs/metaobject-setup.md` in this repo:
+`https://raw.githubusercontent.com/mbialbusiness/shopify-look-gallery/main/docs/metaobject-setup.md`
+
+If they'd rather see it first, skip this.
+
+## Step 5: check it and hand over
+Open the copy's preview at desktop and mobile width and confirm:
+- the middle look is sharp and its neighbours are blurred
+- arrows and drag move the row
+- clicking a look opens its products, and Esc closes it
+- with real products: choosing sizes enables Add to bag, and one click adds each item once (remove them from the cart afterwards)
+- no console errors from `look-gallery`
+
+Then send them the preview link, what you added, anything you couldn't check, and how to go live: Online Store → Themes → the copy → **Publish**. Warn them that changes made to the live theme after you duplicated it won't be in the copy.

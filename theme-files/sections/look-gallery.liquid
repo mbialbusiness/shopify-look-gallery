@@ -2,14 +2,12 @@
   Look Gallery Section
   - View 1: "Try the Look" horizontal editorial strip with depth blur/scale
   - View 2: "Gallery Opening" GSAP Flip focus view with "In this look" panel + multi-variant Add to Bag
-  - Bonus View: Sneaker Carousel mode
   - Progressive enhancement: renders stacked looks + Add to Cart links without JS
 {% endcomment %}
 
 {{ 'look-gallery.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
-  assign section_mode = section.settings.mode | default: 'looks'
   assign resolved_looks = section.settings.looks
   if resolved_looks == blank and section.blocks.size == 0 and shop.metaobjects.look.values != blank
     assign resolved_looks = shop.metaobjects.look.values
@@ -19,7 +17,6 @@
 {%- capture looks_json -%}
 {
   "sectionId": {{ section.id | json }},
-  "mode": {{ section_mode | json }},
   "currency": {{ cart.currency.iso_code | json }},
   "moneyFormat": {{ shop.money_format | json }},
   "labels": {
@@ -375,7 +372,6 @@
   class="look-gallery look-gallery--no-js"
   data-look-gallery
   data-section-id="{{ section.id }}"
-  data-mode="{{ section_mode | escape }}"
   aria-label="{{ section.settings.heading | default: 'Try the Look' | escape }}"
 >
   <div class="look-gallery__header">
@@ -472,7 +468,7 @@
             {%- endif -%}
           {%- endfor -%}
         {%- endif -%}
-        {%- if strip_idx == 0 -%}
+        {%- if emitted_count == 0 -%}
           {%- assign ph_titles = 'Look 01 — Sculpt Studio Set|Look 02 — Cashmere Rib Lounge|Look 03 — Aura Burgundy Edit' | split: '|' -%}
           {%- for i in (1..3) -%}
             {%- assign ph_idx = i | minus: 1 -%}
@@ -554,6 +550,8 @@
           <img
             src=""
             alt=""
+            width="420"
+            height="900"
             class="look-gallery__focus-img"
             data-look-focus-img
             data-flip-id="look-model-{{ section.id }}"
@@ -598,7 +596,7 @@
           </div>
           <h3 class="look-gallery__fallback-title">{{ look_entry.title.value | escape }}</h3>
           {%- if look_entry.products.value != blank -%}
-            <form action="/cart/add" method="post" class="look-gallery__fallback-form">
+            <form action="{{ routes.cart_add_url }}" method="post" class="look-gallery__fallback-form">
               <ul class="look-gallery__fallback-products">
                 {%- assign available_in_look = 0 -%}
                 {%- for prod in look_entry.products.value -%}
@@ -621,7 +619,7 @@
           {%- endif -%}
         </article>
       {%- endfor -%}
-    {%- else -%}
+    {%- elsif emitted_count == 0 -%}
       {%- for i in (1..3) -%}
         <article class="look-gallery__fallback-card">
           <div class="look-gallery__fallback-media">
@@ -650,16 +648,6 @@
   "tag": "section",
   "class": "section-look-gallery",
   "settings": [
-    {
-      "type": "select",
-      "id": "mode",
-      "label": "Gallery mode",
-      "default": "looks",
-      "options": [
-        { "value": "looks", "label": "Try the Look (Models)" },
-        { "value": "sneakers", "label": "Sneaker Carousel (Bonus)" }
-      ]
-    },
     {
       "type": "text",
       "id": "eyebrow",

@@ -1,34 +1,49 @@
 # Look Gallery for Shopify
 
-A free, open-source section by **[Mbial](https://mbial.com)** that adds a "Shop the Look" experience to any Shopify Online Store 2.0 theme:
+A free "Shop the Look" section for any Shopify Online Store 2.0 theme, by **[Mbial](https://mbial.com)**.
 
-- a draggable strip of model photos: the centre one is sharp, neighbours shrink, fade and blur
-- click a model to open a focus view (GSAP Flip animation) listing every piece in the look
-- pick sizes and add the whole look to the bag in one tap
-- keyboard accessible, respects reduced motion, loads GSAP only on pages that use it
+- A draggable row of model photos: the one in the middle is sharp, the others shrink, fade and blur
+- Click a model and every piece she or he is wearing opens next to them
+- Shoppers pick their sizes and add the whole look to their bag in one tap
+- Works on mobile, keyboard accessible, respects reduced motion
 
-It is built to be installed by an AI agent. You don't need to write code.
+## Add it to your store
 
-## Install in 5 steps (with Claude Code, Antigravity or any AI coding agent)
+Copy this, put your store address in, and send it to Claude:
 
-1. **Export your theme.** Shopify admin → Online Store → Themes → `...` → Duplicate, then `...` → Download theme file, and unzip it. Work on the copy, never the live theme.
-2. **Download this repo** (green Code button → Download ZIP) and unzip it next to your theme.
-3. **Open both folders** in your AI tool.
-4. **Tell it:** *"Follow SKILL.md in the look-gallery repo to install the Look Gallery into my theme. Preview on a development theme only."* The agent copies the files, matches your theme's fonts and colours, and runs the checks.
-5. **Add your looks:** create the `look` metaobject ([guide](docs/metaobject-setup.md)), then add the `look-gallery` page or section.
+```
+Add this to my Shopify store: https://github.com/mbialbusiness/shopify-look-gallery
+Read SKILL.md in that repo and follow it.
+My store is: ______.myshopify.com
+```
 
-Prefer manual? Run `node scripts/install.mjs "path/to/your-theme"`, then follow `SKILL.md` from step 3.
+That's it. Claude needs a way to reach your store, so use either:
 
-## What's inside
-| Path | What |
-|---|---|
-| `SKILL.md` / `AGENTS.md` | Instructions the AI agent follows |
-| `theme-files/` | The section, JS, CSS, placeholders and page template |
-| `docs/` | Metaobject setup and tuning guide |
-| `scripts/install.mjs` | Optional file copier |
+- **Claude with the Chrome extension**, while you're logged in to your Shopify admin (no code, no installs), or
+- **Claude Code** or another coding agent with [Shopify CLI](https://shopify.dev/docs/api/shopify-cli), if you're a developer.
 
-## Requirements
-Shopify Online Store 2.0 theme (JSON templates), Shopify CLI for previews (`npm i -g @shopify/cli`), and the free GSAP library (loaded from jsDelivr).
+Claude adds the gallery to a **copy** of your theme and gives you a preview link. Your live store's theme stays as it is until you click Publish yourself.
 
-## Credits and licence
-MIT, free for personal and commercial use. Built by [Mbial](https://mbial.com), a Meta Ads and digital marketing agency. GSAP is by GreenSock and keeps its own licence.
+## What to have ready
+
+- 3 or more full-body photos of your models, ideally with the background removed, all the same size and framing (about 1260x2700)
+- Which products each model is wearing
+
+No photos yet? It installs with placeholder looks so you can see it first.
+
+## Doing it by hand
+
+1. Duplicate your theme in Shopify admin and work on the copy.
+2. Copy the folders inside `theme-files/` into it (or run `node scripts/install.mjs "path/to/your-theme"` on a downloaded theme).
+3. Create your looks: [docs/metaobject-setup.md](docs/metaobject-setup.md).
+4. In the theme editor, **Add section → Look Gallery**, preview, then publish when you're happy.
+
+To adjust the blur, sizes or drag feel, see [docs/tuning.md](docs/tuning.md).
+
+## Want it done for you?
+
+[Mbial](https://mbial.com) can install it, style it to your brand and set up your looks.
+
+## Licence
+
+MIT, free for personal and commercial use. Uses [GSAP](https://gsap.com) (loaded from jsDelivr), which keeps its own licence.
