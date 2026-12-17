@@ -40,6 +40,7 @@ If any of these paths already exists in their theme, stop and ask. It may be an 
 3. Check the copy has JSON files in `templates/`. If not, it's a vintage theme: stop and explain.
 4. On the **copy**: `...` → **Edit code**. Before every save, check the theme name shown in the editor is the copy.
 5. For each file above, create it in the matching folder, set its full contents, and save. Code editors auto-close brackets and re-indent typed text, so set the contents in one operation (paste, or the editor model's set-value) and compare the saved file with the source, including its length, before moving on.
+   The three `.svg` files need two extra moves: GitHub and the raw URL show them as pictures, so get the source with the **Copy raw file** button on the file's github.com page (or fetch it as text), and Shopify's editor opens a new `.svg` as an image preview, so click **Open file using VS Code's standard text/binary editor** before pasting.
 6. **Customize** the copy → Add section → **Look Gallery** → place it where they want (default: home page, under the hero) → Save.
 
 ### Route B: Shopify CLI
@@ -58,11 +59,12 @@ The gallery shows placeholders until there is data. Ask them for the model photo
 If they'd rather see it first, skip this.
 
 ## Step 5: check it and hand over
-Open the copy's preview at desktop and mobile width and confirm:
+Open the copy's preview from Online Store → Themes → the copy → `...` → **Preview** (on a password-protected store, a hand-typed `?preview_theme_id=` link lands on the password page). At desktop and mobile width, confirm:
 - the middle look is sharp and its neighbours are blurred
 - arrows and drag move the row
 - clicking a look opens its products, and Esc closes it
 - with real products: choosing sizes enables Add to bag, and one click adds each item once (remove them from the cart afterwards)
+- the header's cart count changes without a reload. If it doesn't, the items are still in the cart: tell them their theme needs its own cart refresh hooked up
 - no console errors from `look-gallery`
 
 Then send them the preview link, what you added, anything you couldn't check, and how to go live: Online Store → Themes → the copy → **Publish**. Warn them that changes made to the live theme after you duplicated it won't be in the copy.

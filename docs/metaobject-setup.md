@@ -2,7 +2,7 @@
 
 Metaobjects live in the store, not in the theme, so create them once in Shopify admin.
 
-1. **Settings → Custom data → Metaobjects → Add definition.**
+1. **Settings → Metafields and metaobjects → Metaobject definitions → Add definition** (older admins call this Settings → Custom data).
 2. Name it `Look` and check the type is `look`. Turn on **Storefronts** access.
 3. Add three fields:
    - `title`: single line text

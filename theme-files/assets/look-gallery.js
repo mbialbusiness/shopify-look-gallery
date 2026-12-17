@@ -688,6 +688,20 @@
         if (this.atcBtn) this.atcBtn.textContent = labels.added || 'Added to bag';
         if (this.statusEl) this.statusEl.textContent = labels.added || 'Added to bag';
 
+        // Horizon and other themes on Shopify's standard events update their
+        // cart icon and drawer from this event.
+        const cartEvent = new Event('shopify:cart:lines-update', { bubbles: true });
+        cartEvent.action = 'add';
+        cartEvent.context = 'product';
+        cartEvent.promise = fetch('/cart.js', { headers: { Accept: 'application/json' } })
+          .then((r) => r.json())
+          .then((cart) => ({
+            cart: { ...cart, totalQuantity: cart.item_count },
+            detail: { itemCount: cart.item_count }
+          }));
+        cartEvent.promise.catch(() => {});
+        document.dispatchEvent(cartEvent);
+
         if (cartTarget && typeof cartTarget.renderContents === 'function' && data.sections) {
           this.closeFocus();
           cartTarget.classList.remove('is-empty');
