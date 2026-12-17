@@ -1,5 +1,7 @@
 # Look Gallery for Shopify
 
+![Dragging through three model looks, opening one, picking a size and adding the whole outfit to the bag](docs/demo.gif)
+
 A free "Shop the Look" section for any Shopify Online Store 2.0 theme, by **[Mbial](https://mbial.com)**.
 
 - A draggable row of model photos: the one in the middle is sharp, the others shrink, fade and blur
