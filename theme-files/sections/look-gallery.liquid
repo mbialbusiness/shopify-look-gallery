@@ -367,6 +367,18 @@
 }
 {%- endcapture -%}
 
+{%- if section.settings.style == 'lookbook' -%}
+<section class="lgb" data-look-lookbook aria-label="{{ section.settings.heading | default: 'Try the Look' | escape }}">
+  <div class="lgb__head">
+    {%- if section.settings.heading != blank -%}<h2>{{ section.settings.heading | escape }}</h2>{%- endif -%}
+    {%- if section.settings.subtitle != blank -%}<p>{{ section.settings.subtitle | escape }}</p>{%- endif -%}
+  </div>
+  <script type="application/json" data-look-gallery-data>
+    {{ looks_json }}
+  </script>
+</section>
+<script src="{{ 'look-gallery-lookbook.js' | asset_url }}" defer></script>
+{%- else -%}
 <section
   id="LookGallery-{{ section.id }}"
   class="look-gallery look-gallery--no-js"
@@ -641,6 +653,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Flip.min.js" defer></script>
 <script src="{{ 'look-gallery.js' | asset_url }}" defer></script>
+{%- endif -%}
 
 {% schema %}
 {
@@ -648,6 +661,16 @@
   "tag": "section",
   "class": "section-look-gallery",
   "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        { "value": "carousel", "label": "Carousel" },
+        { "value": "lookbook", "label": "Lookbook" }
+      ],
+      "default": "carousel"
+    },
     {
       "type": "text",
       "id": "eyebrow",
